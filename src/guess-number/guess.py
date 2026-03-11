@@ -71,11 +71,11 @@ class GuessingScreen(Screen):
         if user_number == self.random_number:
             self.app.notify('congrats')
             return
-        
+        # add a screen to show win + quit or play again
         if self.tries >= self.chances:
             self.app.notify('loser')
             return
-
+        # add a screen to show lose + quit or play again
         if user_number > self.random_number:
             self.app.notify("LOWER")
         else:
