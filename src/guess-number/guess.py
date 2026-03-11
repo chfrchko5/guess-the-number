@@ -2,10 +2,14 @@ from textual.app import App, ComposeResult
 from textual.screen import Screen
 from textual.containers import Vertical
 from textual.widgets import Button, Static, Input
+from textual.validation import Number
+import random
 
 intro_tcss = 'css/intro.tcss'
 difficulty_tcss = 'css/difficulty.tcss'
 guessing_tcss = 'css/guessing.tcss'
+
+random_number = random.randrange(1, 100)
 
 class IntroScreen(Screen):
     CSS_PATH = intro_tcss
@@ -47,16 +51,37 @@ class DifficultyScreen(Screen):
 
 class GuessingScreen(Screen):
     CSS_PATH = guessing_tcss
-
+    
     def __init__(self, chances: int, label):
         super().__init__()
         self.chances = chances
         self.difficulty = label
+        self.random_number = random.randint(1, 100)
+        self.tries = 0
 
     def compose(self) -> ComposeResult:
         yield Static(f"Your selected difficulty is {self.difficulty} with {self.chances} chances to guess")
         yield Static("Im thinking of a number between 1 and 100...")
-        yield Input(placeholder='Your guess', type='integer')
+        yield Input(placeholder='Your guess', type='integer', max_length=3, validators=[(Number(minimum=1, maximum=100))])
+
+    def on_input_submitted(self, event: Input.Submitted) -> None:
+        user_number = int(event.value)
+        self.tries += 1
+
+        if user_number == self.random_number:
+            self.app.notify('congrats')
+            return
+        
+        if self.tries >= self.chances:
+            self.app.notify('loser')
+            return
+
+        if user_number > self.random_number:
+            self.app.notify("LOWER")
+        else:
+            self.app.notify("HIGHER")
+
+        event.input.value = ""    
 
 class GuessNumber(App):
     def on_mount(self):
