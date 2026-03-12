@@ -1,6 +1,6 @@
 from textual.app import App, ComposeResult
 from textual.screen import Screen
-from textual.containers import Vertical
+from textual.containers import Vertical, Horizontal
 from textual.widgets import Button, Static, Input
 from textual.validation import Number
 import random
@@ -8,6 +8,7 @@ import random
 intro_tcss = 'css/intro.tcss'
 difficulty_tcss = 'css/difficulty.tcss'
 guessing_tcss = 'css/guessing.tcss'
+ending_tcss = 'css/ending.tcss'
 
 random_number = random.randrange(1, 100)
 
@@ -69,19 +70,45 @@ class GuessingScreen(Screen):
         self.tries += 1
 
         if user_number == self.random_number:
+            state = 'winner'
             self.app.notify('congrats')
-            return
-        # add a screen to show win + quit or play again
+            self.app.push_screen(EndingScreen(state=state))
+
         if self.tries >= self.chances:
+            state = 'loser'
             self.app.notify('loser')
-            return
-        # add a screen to show lose + quit or play again
+            self.app.push_screen(EndingScreen(state=state))
+
         if user_number > self.random_number:
             self.app.notify("LOWER")
         else:
             self.app.notify("HIGHER")
 
-        event.input.value = ""    
+        event.input.value = "" 
+
+class EndingScreen(Screen):
+    CSS_PATH = ending_tcss   
+
+    def __init__(self, state: str):
+        super().__init__()
+        self.state = state
+
+    def compose(self) -> ComposeResult:
+        if self.state == 'winner':
+            yield Static("you win")
+        elif self.state == 'loser':
+            yield Static('you lose')
+
+        yield Horizontal(
+            Button("Play Again", id="again"),
+            Button("Quit", id="quit")
+        )
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == 'again':
+            self.app.push_screen(IntroScreen())
+        elif event.button.id == 'quit':
+            self.app.exit()
 
 class GuessNumber(App):
     def on_mount(self):
