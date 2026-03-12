@@ -72,6 +72,7 @@ class GuessingScreen(Screen):
         if user_number == self.random_number:
             state = 'winner'
             self.app.notify('congrats')
+            self.app.notify(f'you did it in {self.tries} attempts')
             self.app.push_screen(EndingScreen(state=state))
 
         if self.tries >= self.chances:
